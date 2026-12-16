@@ -19,7 +19,7 @@ class DatabaseConnection:
 
         # Turning on foreign key support for SQLite
         self.conn.execute("PRAGMA foreign_keys = ON;")
-        print("Database Connected successfully.")
+        # print("Database Connected successfully.")
 
         # Return the active connection that of the created(connected) database
         return self.conn
@@ -28,26 +28,26 @@ class DatabaseConnection:
         if exc_type is not None:
             # 2. An error happened: ROLL BACK and log the issue
 
-            error_line_num = exc_tb.tb_lineno
-            print("\n--- DEBUG LOG ---")
-            print(f"Error Type: {exc_type.__name__}")
-            print(f"Error Line Number: {error_line_num}")
-            print(f"Database Error detected: {exc_val}")
-            print("\nDatabase Rolling back all uncommitted changes...")
+            # error_line_num = exc_tb.tb_lineno
+            # print("\n--- DEBUG LOG ---")
+            # print(f"Error Type: {exc_type.__name__}")
+            # print(f"Error Line Number: {error_line_num}")
+            # print(f"Database Error detected: {exc_val}")
+            # print("\nDatabase Rolling back all uncommitted changes...")
 
             # Rollback of database
             self.conn.rollback()
 
             # Close connection safely
             self.conn.close()
-            print("Database Connection closed after failure.")
+            # print("Database Connection closed after failure.")
 
             # Return False to catch error
             return False
         else:
             # 3. No error happened: Close the connection
             self.conn.close()
-            print("Database Connection closed successfully.")
+            # print("Database Connection closed successfully.")
 
             # Return False to catch error even though at this point there isn't any
             return False
@@ -156,8 +156,8 @@ def save_customer(customer):
             # Commiting changes to database after query execution
             conn.commit()
             return True
-    except sqlite3.Error as error_message:
-        print(f"Database Error with Insert: {error_message}")
+    except sqlite3.Error: #as error_message:
+        # print(f"Database Error with Insert: {error_message}")
         return False
 
 def find_customer(customer_id,conn=None):
@@ -197,16 +197,16 @@ def find_customer(customer_id,conn=None):
     if conn is not None:
         try:
             return _execute_find(conn)
-        except sqlite3.Error as error_message:
-            print(f"Database Error on Customer Select (Shared Conn): {error_message}")
+        except sqlite3.Error: #as error_message:
+            # print(f"Database Error on Customer Select (Shared Conn): {error_message}")
             return None
 
     # This happens automatically when the above condition is False
     try:
         with DatabaseConnection(db_path) as local_conn:
             return _execute_find(local_conn)
-    except sqlite3.Error as error_message:
-        print(f"Database Error on Customer Select: {error_message}")
+    except sqlite3.Error: #as error_message:
+        # print(f"Database Error on Customer Select: {error_message}")
         return None
 
 def save_account(account):
@@ -258,8 +258,8 @@ def save_account(account):
             # Committing changes to database after query execution
             conn.commit()
             return True
-    except sqlite3.Error as error_message:
-        print(f"Database Error on Account Insert: {error_message}")
+    except sqlite3.Error: #as error_message:
+        # print(f"Database Error on Account Insert: {error_message}")
         return False
 
 def find_account(account_number,conn=None):
@@ -299,16 +299,16 @@ def find_account(account_number,conn=None):
     if conn is not None:
         try:
             return _execute_find(conn)
-        except sqlite3.Error as error_message:
-            print(f"Database Error on Account Select (Shared Conn): {error_message}")
+        except sqlite3.Error: #as error_message:
+            # print(f"Database Error on Account Select (Shared Conn): {error_message}")
             return None
 
     # This happens automatically when the above condition is False
     try:
         with DatabaseConnection(db_path) as local_conn:
             return _execute_find(local_conn)
-    except sqlite3.Error as error_message:
-        print(f"Database Error on Account Select: {error_message}")
+    except sqlite3.Error:# as error_message:
+        # print(f"Database Error on Account Select: {error_message}")
         return None
 
 def save_transaction(transaction,conn=None):
@@ -361,8 +361,8 @@ def save_transaction(transaction,conn=None):
                 conn.commit()
                 return True
 
-        except sqlite3.Error as error_message:
-            print(f"Database Error on Transaction Insert: {error_message}")
+        except sqlite3.Error :#as error_message:
+            # print(f"Database Error on Transaction Insert: {error_message}")
             return False
     else:
         # Try and error handling query execution if conn parameter is not None
@@ -375,8 +375,8 @@ def save_transaction(transaction,conn=None):
 
             # Returns True upon succesful query execution
             return True
-        except sqlite3.Error as error_message:
-            print(f"Database Error on Transaction Insert: {error_message}")
+        except sqlite3.Error: #as error_message:
+            # print(f"Database Error on Transaction Insert: {error_message}")
             return False
 
 def get_transaction(account_number):
@@ -417,8 +417,8 @@ def get_transaction(account_number):
                 transaction_list.append(transaction)
 
             return transaction_list
-    except sqlite3.Error as error_message:
-        print(f"Database Error on Transaction Select: {error_message}")
+    except sqlite3.Error: #as error_message:
+        # print(f"Database Error on Transaction Select: {error_message}")
         return []
 
 def update_account_balance(account_number, new_balance, conn=None):
@@ -434,8 +434,8 @@ def update_account_balance(account_number, new_balance, conn=None):
             cursor = conn.cursor()
             cursor.execute(query, (new_balance, account_number))
             return True
-        except sqlite3.Error as error_message:
-            print(f"Database Error on Balance Update (Shared Conn): {error_message}")
+        except sqlite3.Error:# as error_message:
+            # print(f"Database Error on Balance Update (Shared Conn): {error_message}")
             return False
 
     try:
@@ -444,8 +444,8 @@ def update_account_balance(account_number, new_balance, conn=None):
             cursor.execute(query, (new_balance, account_number))
             local_conn.commit()
             return True
-    except sqlite3.Error as error_message:
-        print(f"Database Error on Balance Update: {error_message}")
+    except sqlite3.Error:# as error_message:
+        # print(f"Database Error on Balance Update: {error_message}")
         return False
 
 def update_customer_email(customer_id, new_email):
@@ -460,8 +460,8 @@ def update_customer_email(customer_id, new_email):
             cursor = conn.cursor()
             cursor.execute(query,(new_email,customer_id))
             conn.commit()
-    except sqlite3.Error as error_message:
-        print(f"Database Error on Email Change: {error_message}")
+    except sqlite3.Error:# as error_message:
+        # print(f"Database Error on Email Change: {error_message}")
         return False
 
 def update_customer_phone(customer_id, new_phone):
@@ -476,8 +476,8 @@ def update_customer_phone(customer_id, new_phone):
             cursor = conn.cursor()
             cursor.execute(query,(new_phone,customer_id))
             conn.commit()
-    except sqlite3.Error as error_message:
-        print(f"Database Error on Phone Number Change: {error_message}")
+    except sqlite3.Error:# as error_message:
+        # print(f"Database Error on Phone Number Change: {error_message}")
         return False
 
 def get_customer_accounts(customer_id,conn=None):
@@ -526,14 +526,14 @@ def get_customer_accounts(customer_id,conn=None):
     if conn is not None:
         try:
             return _execute_search(conn)
-        except sqlite3.Error as error_message:
-            print(f"Database Error on Account Search (Shared Conn): {error_message}")
+        except sqlite3.Error:# as error_message:
+            # print(f"Database Error on Account Search (Shared Conn): {error_message}")
             return None
 
     # This happens automatically when the above condition is False
     try:
         with DatabaseConnection(db_path) as local_conn:
             return _execute_search(local_conn)
-    except sqlite3.Error as error_message:
-        print(f"Database Error on Account Search: {error_message}")
+    except sqlite3.Error:# as error_message:
+        # print(f"Database Error on Account Search: {error_message}")
         return None
