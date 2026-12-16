@@ -22,7 +22,7 @@ def deposit(account_number, amount):
             # 2. Fetch the account domain object through the shared connection
             account_obj = db.find_account(account_number, conn=conn)
             if account_obj is None:
-                print(f"Error: Account '{account_number}' not found.")
+                # print(f"Error: Account '{account_number}' not found.")
                 return False
 
             # 3. Assigning existing account balance as balance before transaction.
@@ -59,18 +59,18 @@ def deposit(account_number, amount):
 
             # 7. Commit both changes together atomically!
             conn.commit()
-            print(f"Success: Deposited {amount} pesewas into '{account_number}'.")
+            # print(f"Success: Deposited {amount} pesewas into '{account_number}'.")
             return True
 
-    except db.sqlite3.Error as error_message:
-        print(f"Operation Error on Deposit: {error_message}")
+    except db.sqlite3.Error:# as error_message:
+        # print(f"Operation Error on Deposit: {error_message}")
         return False
 
 def withdraw(account_number,amount):
     """Orchestrates the complete atomic withdrawal operation."""
     # First check to ensure withdrawal amount is valid.
     if amount <= 0:
-        print("Error: withdrawal amount must be greater than zero.")
+        # print("Error: withdrawal amount must be greater than zero.")
         return False
 
     try:
@@ -80,7 +80,7 @@ def withdraw(account_number,amount):
             # 2. Fetch the account domain object through the shared connection
             account_obj = db.find_account(account_number, conn=conn)
             if account_obj is None:
-                print(f"Error: Account '{account_number}' not found.")
+                # print(f"Error: Account '{account_number}' not found.")
                 return False
 
             # 3. Assigning existing account balance as balance before transaction.
@@ -88,7 +88,7 @@ def withdraw(account_number,amount):
 
             # Guarding against insufficiant account balance.
             if amount > balance_before:
-                print(f"Error: Insufficient funds. Available: {balance_before} pesewas.")
+                # print(f"Error: Insufficient funds. Available: {balance_before} pesewas.")
                 return False
 
             # The account object handles the withdrawal and assigns updated balance to balance after
@@ -122,21 +122,21 @@ def withdraw(account_number,amount):
 
             # 7. Commit both changes together atomically!
             conn.commit()
-            print(f"Success: Withdrawal of {amount} pesewas from '{account_number}'.")
+            # print(f"Success: Withdrawal of {amount} pesewas from '{account_number}'.")
             return True
 
-    except db.sqlite3.Error as error_message:
-        print(f"Operation Error on Withdrawal: {error_message}")
+    except db.sqlite3.Error:# as error_message:
+        # print(f"Operation Error on Withdrawal: {error_message}")
         return False
 
 def transfer(sender_acc_num,receiver_acc_num,amount):
     """Transfers funds atomically between two accounts with double-entry transaction logging."""
     if sender_acc_num == receiver_acc_num:
-        print("Error: Cannot transfer funds to the same account.")
+        # print("Error: Cannot transfer funds to the same account.")
         return False
 
     if amount <= 0:
-        print("Error: Transfer amount must be greater than zero.")
+        # print("Error: Transfer amount must be greater than zero.")
         return False
 
     try:
@@ -146,12 +146,12 @@ def transfer(sender_acc_num,receiver_acc_num,amount):
             # 2. Fetch both account objects through shared connection
             sender_acc_obj = db.find_account(sender_acc_num,conn=conn)
             if sender_acc_obj is None:
-                print(f"Error: Account '{sender_acc_num}' not found.")
+                # print(f"Error: Account '{sender_acc_num}' not found.")
                 return False
 
             receiver_acc_obj = db.find_account(receiver_acc_num,conn=conn)
             if receiver_acc_obj is None:
-                print(f"Error: Account '{receiver_acc_num}' not found.")
+                # print(f"Error: Account '{receiver_acc_num}' not found.")
                 return False
 
             # 3. Assigning existing account balance as balance before transaction.
@@ -160,7 +160,7 @@ def transfer(sender_acc_num,receiver_acc_num,amount):
 
             # Guarding against insufficiant account balance.
             if amount > sender_balance_before:
-                print(f"Error: Insufficient funds. Available: {sender_balance_before} pesewas.")
+                # print(f"Error: Insufficient funds. Available: {sender_balance_before} pesewas.")
                 return False
 
             # Sender account handles withdrawal and Receiver handles the deposit.
@@ -219,6 +219,6 @@ def transfer(sender_acc_num,receiver_acc_num,amount):
             conn.commit()
             return True
 
-    except db.sqlite3.Error as error_message:
-        print(f"Database Error on Transfer: {error_message}")
+    except db.sqlite3.Error:# as error_message:
+        # print(f"Database Error on Transfer: {error_message}")
         return False
