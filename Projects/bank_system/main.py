@@ -34,7 +34,7 @@ def main_banner():
     print("-" * width)
     print()
 
-def sub_menu(menu_title):
+def sub_menu(menu_title, opt: str | None = None):
     """Displays the sub menu banners for the bank"""
     clear_screen()
 
@@ -43,6 +43,8 @@ def sub_menu(menu_title):
 
     print("-"*width)
     print(f"[ CODE LEGION BANK :: {menu_title.upper()} ]".center(width))
+    if opt is not None:
+        print(f"[ {opt} ]".center(width))
     print("-"*width)
     print("")
 
@@ -251,8 +253,10 @@ def customer_dashboard_workflow(session, customer):
 def login_customer_workflow(session):
     """Authenticate an existing customer and launch customer dashboard session"""
 
-    sub_menu("CUSTOMER LOGIN")
-
+    sub_menu(
+        "CUSTOMER LOGIN",
+        "Enter 'exit' or 'quit' to leave page"
+    )
     id_attempts = 3
     customer = None
 
@@ -260,12 +264,18 @@ def login_customer_workflow(session):
     while id_attempts > 0:
         customer_id = input("Enter your Customer ID (e.g., CUST-XXXXX): ").strip().upper()
 
+        if customer_id in ("EXIT","QUIT"):
+            break
+
         if not customer_id:
             id_attempts -= 1
             print("Customer ID cannot be empty.")
             print(f"Attempts remaining: {id_attempts}")
             sleep()
-            sub_menu("CUSTOMER LOGIN")
+            sub_menu(
+                "CUSTOMER LOGIN",
+                "Enter 'exit' or 'quit' to leave page"
+            )
             continue
 
         # Look up customer record in database
@@ -276,11 +286,18 @@ def login_customer_workflow(session):
             print(f"No profile found matching Customer ID '{customer_id}'.")
             print(f"Attempts remaining: {id_attempts}")
             sleep()
-            sub_menu("CUSTOMER LOGIN")
+            sub_menu(
+                "CUSTOMER LOGIN",
+                "Enter 'exit' or 'quit' to leave page"
+            )
             continue
 
         # Breaks loop when a valid stored customer id is provided
         break
+
+    if customer_id in ("EXIT","QUIT"):
+        loading_screen("Exiting Page")
+        return
 
     if not customer:
         print("\nToo many failed Customer ID attempts. Returning to main menu.")
@@ -1061,8 +1078,8 @@ def transaction_history_workflow(active_account):
     for record in logs:
         tx_id = record.get_transaction_id()
         tx_type = record.get_transaction_type()
-        tx_amount_ghc = record.get_transaction_amount()
-        bal_after_ghc = record.get_balance_after()
+        tx_amount_ghc = record.get_transaction_amount()/100
+        bal_after_ghc = record.get_balance_after()/100
         tx_date = record.get_transaction_timestamp()
 
         # Print formatted row using string column widths for tabular alignment
